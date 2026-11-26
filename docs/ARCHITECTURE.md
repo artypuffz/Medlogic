@@ -30,18 +30,18 @@ No Docker requirement, no Redis, no queues.
 
 ## 2. Modules
 
-| Module | Responsibility |
-| --- | --- |
-| `identity` | Session resolution, user profile, roles. Wraps Supabase Auth. |
-| `entitlements` | Free/premium access tiers, feature checks. Future: billing integration. |
-| `catalog` | Specialty / topic / subtopic hierarchy, topic summaries. |
-| `content` | Versioned medical content, source references, editorial workflow (draft → review → publish). |
-| `questions` | Question bank read models for learners; answer keys isolated. |
-| `quiz` | Quiz sessions, attempts, server-side grading. |
-| `cases` | Interactive clinical cases, step progression, step grading. |
-| `progress` | Aggregated statistics, bookmarks. |
-| `feedback` | User error reports and their resolution. |
-| `admin` | User/role/entitlement management UIs and use cases. |
+| Module         | Responsibility                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| `identity`     | Session resolution, user profile, roles. Wraps Supabase Auth.                                |
+| `entitlements` | Free/premium access tiers, feature checks. Future: billing integration.                      |
+| `catalog`      | Specialty / topic / subtopic hierarchy, topic summaries.                                     |
+| `content`      | Versioned medical content, source references, editorial workflow (draft → review → publish). |
+| `questions`    | Question bank read models for learners; answer keys isolated.                                |
+| `quiz`         | Quiz sessions, attempts, server-side grading.                                                |
+| `cases`        | Interactive clinical cases, step progression, step grading.                                  |
+| `progress`     | Aggregated statistics, bookmarks.                                                            |
+| `feedback`     | User error reports and their resolution.                                                     |
+| `admin`        | User/role/entitlement management UIs and use cases.                                          |
 
 Dependency direction (allowed calls):
 
@@ -79,7 +79,7 @@ modules/quiz/
 
 - **Supabase Auth** handles credentials, email verification, password reset.
   Integration via `@supabase/ssr` with cookie-based sessions.
-- Next.js `middleware.ts` refreshes the session cookie and performs coarse
+- Next.js `src/proxy.ts` (Next 16's replacement for `middleware.ts`) refreshes the session cookie and performs coarse
   redirects for unauthenticated users. It is **not** the security boundary.
 - The security boundary is the application layer: every use case calls
   `requireUser()` / `requireRole()` / `requireEntitlement()`, which validate the
@@ -128,6 +128,7 @@ ErrorReport(id, userId, contentVersionId, category, message, status, resolvedByI
 ```
 
 Key properties:
+
 - Attempts reference a specific **ContentVersion**, so historical results stay
   meaningful after content is updated.
 - Answer keys are stored in separate tables (`QuestionKey`, `CaseStepKey`)
@@ -164,7 +165,7 @@ Key properties:
 
 - Zod schemas in each module's `schemas.ts` for every server action, route
   handler, search param and content body.
-- `lib/env.ts` parses `process.env` with Zod; the app fails fast on missing
+- `src/lib/env/` parses `process.env` with Zod; the app fails fast on missing
   config. Server-only vs public variables are separated.
 
 ## 9. Frontend
@@ -178,12 +179,12 @@ Key properties:
 
 ## 10. Testing strategy
 
-| Layer | Tool | Focus |
-| --- | --- | --- |
-| Domain | Vitest | Grading, state transitions, editorial lifecycle |
-| Application | Vitest (with test DB or repository fakes) | Authz, entitlements, answer secrecy |
-| Schemas | Vitest | Content body validation, input validation |
-| E2E | Playwright | Auth, quiz, case, premium gate, editorial publish; 3 viewports |
+| Layer       | Tool                                      | Focus                                                          |
+| ----------- | ----------------------------------------- | -------------------------------------------------------------- |
+| Domain      | Vitest                                    | Grading, state transitions, editorial lifecycle                |
+| Application | Vitest (with test DB or repository fakes) | Authz, entitlements, answer secrecy                            |
+| Schemas     | Vitest                                    | Content body validation, input validation                      |
+| E2E         | Playwright                                | Auth, quiz, case, premium gate, editorial publish; 3 viewports |
 
 ## 11. Observability & operations
 

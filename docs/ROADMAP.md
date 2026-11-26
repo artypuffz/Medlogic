@@ -5,15 +5,15 @@ Status: Draft · Last updated: 2026-11-26
 Each milestone ends with: lint, typecheck, relevant tests, build — all passing
 (see `CLAUDE.md` §11).
 
-## M0 — Documentation & conventions ✅ (current)
+## M0 — Documentation & conventions ✅
 
 - CLAUDE.md, PRD, Architecture, Roadmap, Content Standard.
 
-## M1 — Project foundation
+## M1 — Project foundation ✅ (Sprint 0; CI workflow still open)
 
 - Next.js App Router + TypeScript strict + Tailwind + shadcn/ui scaffold.
 - ESLint, Prettier, `typecheck` script, Vitest, Playwright configured.
-- `lib/env.ts` with Zod env parsing; `.env.example`.
+- `src/lib/env/` with Zod env parsing; `.env.example`.
 - Base layout, Turkish string catalog, responsive shell (header, nav, footer
   with medical disclaimer).
 - Folder structure per `docs/ARCHITECTURE.md`.
@@ -26,7 +26,7 @@ Each milestone ends with: lint, typecheck, relevant tests, build — all passing
   email verification, password reset; auth callback.
 - `identity` module: `getCurrentUser`, `requireUser`, `requireRole`.
 - `entitlements` module: `canAccess`, `requireEntitlement`.
-- Protected route groups; middleware session refresh.
+- Protected route groups; `proxy.ts` session refresh.
 - Tests: authz helpers, entitlement decisions; E2E sign-up/sign-in.
 
 ## M3 — Content model & editorial workflow

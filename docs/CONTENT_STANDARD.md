@@ -54,16 +54,16 @@ uncited lecture notes.
 
 ## 4. Source reference fields
 
-| Field | Required | Notes |
-| --- | --- | --- |
-| kind | Yes | GUIDELINE, ARTICLE, TEXTBOOK, OTHER |
-| title | Yes | Original title |
-| organization / authors | Yes | e.g. ESC |
-| year | Yes | Publication year |
-| edition / version | If applicable | |
-| doi / pmid / url | At least one where available | |
-| locator | Recommended | Section, table, page, recommendation no. |
-| accessedAt | For URLs | |
+| Field                  | Required                     | Notes                                    |
+| ---------------------- | ---------------------------- | ---------------------------------------- |
+| kind                   | Yes                          | GUIDELINE, ARTICLE, TEXTBOOK, OTHER      |
+| title                  | Yes                          | Original title                           |
+| organization / authors | Yes                          | e.g. ESC                                 |
+| year                   | Yes                          | Publication year                         |
+| edition / version      | If applicable                |                                          |
+| doi / pmid / url       | At least one where available |                                          |
+| locator                | Recommended                  | Section, table, page, recommendation no. |
+| accessedAt             | For URLs                     |                                          |
 
 ## 5. Content types
 
@@ -106,13 +106,14 @@ DRAFT ──submit──▶ IN_REVIEW ──approve──▶ APPROVED ──publ
                                                  retire   ──▶ ARCHIVED
 ```
 
-| Role | Can |
-| --- | --- |
-| EDITOR | Create/edit drafts, attach sources, submit for review |
+| Role     | Can                                                        |
+| -------- | ---------------------------------------------------------- |
+| EDITOR   | Create/edit drafts, attach sources, submit for review      |
 | REVIEWER | Approve, request changes, comment; cannot approve own work |
-| ADMIN | Publish/archive, manage roles; still cannot bypass review |
+| ADMIN    | Publish/archive, manage roles; still cannot bypass review  |
 
 Rules:
+
 - Author and approving reviewer must be different users.
 - Publishing requires an APPROVED version with ≥1 source reference and a
   complete key (for questions/cases).

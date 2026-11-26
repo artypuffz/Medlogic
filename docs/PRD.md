@@ -19,18 +19,18 @@ transparent, reviewed sources.
 
 ## 3. Target users
 
-| Persona | Description | Primary need |
-| --- | --- | --- |
-| TUS candidate | Final-year student or recent graduate | Efficient, exam-relevant practice with clear explanations |
-| Intern / junior doctor | Early clinical practice | Guideline-based reasoning on realistic cases |
-| Editor / reviewer (internal) | Physician content team | Author, source, review and publish content safely |
-| Admin (internal) | Operations | Manage users, roles, entitlements |
+| Persona                      | Description                           | Primary need                                              |
+| ---------------------------- | ------------------------------------- | --------------------------------------------------------- |
+| TUS candidate                | Final-year student or recent graduate | Efficient, exam-relevant practice with clear explanations |
+| Intern / junior doctor       | Early clinical practice               | Guideline-based reasoning on realistic cases              |
+| Editor / reviewer (internal) | Physician content team                | Author, source, review and publish content safely         |
+| Admin (internal)             | Operations                            | Manage users, roles, entitlements                         |
 
 ## 4. Product principles
 
 1. **Sourced, reviewed, versioned** — every medical statement traces to a
    reference and a human review.
-2. **Reasoning over recall** — explanations show *why*, not just *what*.
+2. **Reasoning over recall** — explanations show _why_, not just _what_.
 3. **Turkish first** — all UI and content in Turkish; international guideline
    names may stay in original form (e.g. "ESC 2023").
 4. **Fair freemium** — free tier is genuinely useful; premium adds depth and
@@ -42,6 +42,7 @@ transparent, reviewed sources.
 ### 5.1 In scope
 
 **Accounts & access**
+
 - Email/password sign up and sign in via Supabase Auth; email verification;
   password reset.
 - Profile: display name, training stage (öğrenci, intörn, pratisyen, asistan),
@@ -50,6 +51,7 @@ transparent, reviewed sources.
 - Entitlements: FREE, PREMIUM (manually granted by admin in MVP).
 
 **Content catalog**
+
 - Specialty → Topic → Subtopic hierarchy (Cardiology only in MVP), e.g.
   Kalp yetmezliği, Akut koroner sendromlar, Aritmiler, Hipertansiyon,
   Kapak hastalıkları.
@@ -57,6 +59,7 @@ transparent, reviewed sources.
   source references and "last reviewed" date.
 
 **Question bank (TUS-style)**
+
 - Single-best-answer multiple-choice questions (5 options, A–E).
 - Practice modes: by topic; mixed quick quiz (10 questions).
 - Answers and explanations revealed **only after submission** (per question
@@ -65,6 +68,7 @@ transparent, reviewed sources.
 - Bookmark question; report an error ("Hata bildir").
 
 **Interactive clinical cases**
+
 - Linear multi-step cases: presentation → history/exam findings → workup
   decisions → diagnosis → management.
 - Each step has a decision (single or multiple choice); feedback revealed after
@@ -72,16 +76,19 @@ transparent, reviewed sources.
 - Case summary with key learning points and references.
 
 **Progress**
+
 - Per-topic accuracy, questions answered, cases completed.
 - Attempt history.
 
 **Freemium gating**
+
 - Free: limited set of questions per topic, selected free cases, all topic
   summaries' overviews.
 - Premium: full question bank, all cases, full topic summaries, detailed stats.
 - Locked items show title/summary and a Turkish upgrade prompt.
 
 **Editorial workflow (internal)**
+
 - Create/edit drafts of topics, questions and cases.
 - Attach structured source references.
 - Status lifecycle: DRAFT → IN_REVIEW → APPROVED → PUBLISHED → ARCHIVED.
@@ -105,22 +112,22 @@ transparent, reviewed sources.
 
 ## 6. Functional requirements (MVP)
 
-| ID | Requirement |
-| --- | --- |
-| FR-1 | Users can register, verify email, sign in, sign out, reset password. |
-| FR-2 | Server validates session on every protected request. |
-| FR-3 | Users browse the cardiology topic tree. |
-| FR-4 | Free users access only items flagged `accessTier = FREE`; premium items return a locked preview. |
-| FR-5 | Users start a quiz; the server returns questions without answer keys. |
-| FR-6 | Users submit answers; the server grades and only then returns correctness, explanations and references. |
-| FR-7 | Users progress through clinical case steps; next-step content is delivered only after the current step is submitted. |
-| FR-8 | Users see progress statistics per topic. |
-| FR-9 | Users can bookmark questions and report content errors. |
-| FR-10 | Editors create and edit drafts with source references. |
-| FR-11 | Reviewers approve or request changes; only approved content can be published. |
-| FR-12 | Published content is immutable per version; edits create a new version. |
-| FR-13 | Admins assign roles and premium entitlements. |
-| FR-14 | Each content item displays its sources and last-reviewed date. |
+| ID    | Requirement                                                                                                          |
+| ----- | -------------------------------------------------------------------------------------------------------------------- |
+| FR-1  | Users can register, verify email, sign in, sign out, reset password.                                                 |
+| FR-2  | Server validates session on every protected request.                                                                 |
+| FR-3  | Users browse the cardiology topic tree.                                                                              |
+| FR-4  | Free users access only items flagged `accessTier = FREE`; premium items return a locked preview.                     |
+| FR-5  | Users start a quiz; the server returns questions without answer keys.                                                |
+| FR-6  | Users submit answers; the server grades and only then returns correctness, explanations and references.              |
+| FR-7  | Users progress through clinical case steps; next-step content is delivered only after the current step is submitted. |
+| FR-8  | Users see progress statistics per topic.                                                                             |
+| FR-9  | Users can bookmark questions and report content errors.                                                              |
+| FR-10 | Editors create and edit drafts with source references.                                                               |
+| FR-11 | Reviewers approve or request changes; only approved content can be published.                                        |
+| FR-12 | Published content is immutable per version; edits create a new version.                                              |
+| FR-13 | Admins assign roles and premium entitlements.                                                                        |
+| FR-14 | Each content item displays its sources and last-reviewed date.                                                       |
 
 ## 7. Non-functional requirements
 

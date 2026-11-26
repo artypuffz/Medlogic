@@ -1,0 +1,11 @@
+// MedLogic database schema. See docs/DATABASE.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
