@@ -52,9 +52,10 @@ transparent, reviewed sources.
 
 **Content catalog**
 
-- Specialty → Topic → Subtopic hierarchy (Cardiology only in MVP), e.g.
-  Kalp yetmezliği, Akut koroner sendromlar, Aritmiler, Hipertansiyon,
-  Kapak hastalıkları.
+- Subject → hierarchical categories → topics (a topic may belong to several
+  categories). MVP: Dahiliye → Kardiyoloji → İskemik kalp hastalıkları, Kalp
+  yetersizliği, Aritmiler; further cardiology categories (e.g. Hipertansiyon,
+  Kapak hastalıkları) are added through the catalog. See `docs/DATABASE.md`.
 - Topic pages: short guideline-based learning summaries ("Konu özeti") with
   source references and "last reviewed" date.
 

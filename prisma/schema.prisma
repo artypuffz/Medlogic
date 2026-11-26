@@ -825,6 +825,10 @@ model UserTopicProgress {
 /// trigger). Exactly one target version is set (CHECK constraint).
 model EditorialReview {
   id                String          @id @default(uuid(7)) @db.Uuid
+  /// Strictly increasing insertion order (database sequence). Used by the
+  /// lifecycle triggers to tie an approval to the latest submission, which
+  /// timestamps cannot do inside a single transaction.
+  seq               BigInt          @unique @default(autoincrement())
   action            EditorialAction
   actorId           String          @db.Uuid
   /// Actor's role at the time of the action (roles can change later).

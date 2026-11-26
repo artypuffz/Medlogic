@@ -3,8 +3,10 @@
 Turkish-language medical education platform for TUS preparation, clinical
 reasoning, guideline-based learning and interactive clinical cases.
 
-> Status: **Sprint 0 + database foundation.** Project tooling and the Prisma
-> schema are in place; no product features are implemented yet.
+> Status: **Sprint 0 complete with blockers noted** (see
+> [`docs/SPRINT_0_REPORT.md`](docs/SPRINT_0_REPORT.md)). Tooling, database
+> schema and the responsive application shell are in place. Authentication,
+> real content and progress tracking are not implemented yet.
 
 Project documentation:
 
@@ -14,6 +16,7 @@ Project documentation:
 - [`docs/DATABASE.md`](docs/DATABASE.md) — data model, versioning and invariants
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestones
 - [`docs/CONTENT_STANDARD.md`](docs/CONTENT_STANDARD.md) — medical content and review standard
+- [`docs/SPRINT_0_REPORT.md`](docs/SPRINT_0_REPORT.md) — Sprint 0 audit and readiness
 
 ## Tech stack
 
@@ -135,24 +138,24 @@ Never place a Supabase service-role/secret key in a `NEXT_PUBLIC_` variable.
 
 ## npm scripts
 
-| Script                      | What it does                                                 |
-| --------------------------- | ------------------------------------------------------------ |
-| `npm run dev`               | Development server                                           |
-| `npm run build`             | Production build                                             |
-| `npm run start`             | Serve the production build                                   |
-| `npm run lint`              | ESLint (zero warnings allowed)                               |
-| `npm run format`            | Prettier write                                               |
-| `npm run format:check`      | Prettier check                                               |
-| `npm run typecheck`         | Generate Next.js route types, then `tsc --noEmit`            |
-| `npm test`                  | Vitest unit tests (single run)                               |
-| `npm run test:watch`        | Vitest in watch mode                                         |
-| `npm run test:e2e`          | Playwright smoke tests (run `npm run build` first)           |
-| `npm run db:format`         | `prisma format`                                              |
-| `npm run db:validate`       | `prisma validate`                                            |
-| `npm run db:generate`       | `prisma generate`                                            |
-| `npm run db:migrate:dev`    | Create/apply a migration (development database only)         |
-| `npm run db:migrate:deploy` | Apply committed migrations (staging/production)              |
-| `npm run db:seed`           | Idempotent seed (catalog structure only, no medical content) |
+| Script                      | What it does                                                         |
+| --------------------------- | -------------------------------------------------------------------- |
+| `npm run dev`               | Development server                                                   |
+| `npm run build`             | Production build                                                     |
+| `npm run start`             | Serve the production build                                           |
+| `npm run lint`              | ESLint (zero warnings allowed)                                       |
+| `npm run format`            | Prettier write                                                       |
+| `npm run format:check`      | Prettier check                                                       |
+| `npm run typecheck`         | Generate Next.js route types, then `tsc --noEmit`                    |
+| `npm test`                  | Vitest unit + database-invariant tests (in-memory PGlite, no server) |
+| `npm run test:watch`        | Vitest in watch mode                                                 |
+| `npm run test:e2e`          | Playwright smoke tests (run `npm run build` first)                   |
+| `npm run db:format`         | `prisma format`                                                      |
+| `npm run db:validate`       | `prisma validate`                                                    |
+| `npm run db:generate`       | `prisma generate`                                                    |
+| `npm run db:migrate:dev`    | Create/apply a migration (development database only)                 |
+| `npm run db:migrate:deploy` | Apply committed migrations (staging/production)                      |
+| `npm run db:seed`           | Idempotent seed (catalog structure only, no medical content)         |
 
 ### Running E2E tests
 
@@ -178,6 +181,19 @@ iPad and mobile viewports in Chromium. To test an already-running server, set
 Never run `prisma migrate reset` or `db push --accept-data-loss` against a
 shared database. See `CLAUDE.md` §3.19 and `docs/DATABASE.md`.
 
+## Pages
+
+| URL                             | Page                                           |
+| ------------------------------- | ---------------------------------------------- |
+| `/`                             | Public landing page                            |
+| `/panel`                        | Dashboard (guest view, labelled demo progress) |
+| `/dersler`                      | Subjects                                       |
+| `/dersler/dahiliye`             | Subject (categories)                           |
+| `/dersler/dahiliye/kardiyoloji` | Cardiology category                            |
+| `/konular/<slug>`               | Topic placeholder (no content yet)             |
+| `/ara?q=`                       | Catalog search                                 |
+| `/giris`                        | Login placeholder (disabled)                   |
+
 ## Project structure
 
 ```
@@ -189,6 +205,7 @@ src/
   lib/            db client, env validation, utilities
   modules/        business modules (domain / application / infrastructure / ui)
 prisma/           schema, seed, migrations
-tests/e2e/        Playwright tests
+tests/e2e/        Playwright tests (desktop, iPad, mobile)
+tests/db/         migration and invariant tests (in-memory PostgreSQL)
 docs/             product and technical documentation
 ```

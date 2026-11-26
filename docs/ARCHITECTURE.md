@@ -157,7 +157,18 @@ and there is one published version per item.
 
 ## 9. Frontend
 
-- RSC by default; client components for quiz player, case player, forms.
+- RSC by default. Client components are limited to interactivity: theme
+  switcher, mobile navigation sheet, active nav links, user menu and error
+  boundaries (later: quiz player, case player, forms).
+- Route groups: `(marketing)` → `/`; `(auth)` → `/giris`; `(app)` (sidebar
+  shell) → `/panel`, `/dersler`, `/dersler/[subjectSlug]`,
+  `/dersler/[subjectSlug]/[categorySlug]`, `/konular/[topicSlug]`, `/ara`.
+  Turkish URL segments.
+- Catalog pages are prerendered from `generateStaticParams`. Search reads
+  `searchParams` inside `<Suspense>` (Cache Components). The catalog currently
+  reads the seed definition through a repository interface, to be swapped for
+  Prisma once a database exists.
+- Design tokens, theming and UI rules: `CLAUDE.md` §4a.
 - shadcn/ui components copied into `src/components/ui`.
 - Tailwind with mobile-first breakpoints; tested at 360px, 768px, 1024px
   (iPad landscape), 1280px+.

@@ -10,8 +10,9 @@ import { getServerEnv } from "@/lib/env/server";
  *
  * - Created lazily so importing this module never opens a connection or
  *   requires DATABASE_URL at build time.
- * - Cached on `globalThis` in development to survive hot reloads without
- *   exhausting connections.
+ * - One instance per server process in every environment. It is stored on
+ *   `globalThis` so development hot reloads reuse it instead of opening a new
+ *   pool on every edit.
  * - Import only from `src/modules/<module>/infrastructure/**` (enforced by ESLint).
  */
 
@@ -29,10 +30,8 @@ function createPrismaClient(): PrismaClient {
 }
 
 export function getDb(): PrismaClient {
-  if (globalForPrisma.__medlogicPrisma) return globalForPrisma.__medlogicPrisma;
-  const client = createPrismaClient();
-  if (process.env.NODE_ENV !== "production") globalForPrisma.__medlogicPrisma = client;
-  return client;
+  globalForPrisma.__medlogicPrisma ??= createPrismaClient();
+  return globalForPrisma.__medlogicPrisma;
 }
 
 export type DbClient = PrismaClient;

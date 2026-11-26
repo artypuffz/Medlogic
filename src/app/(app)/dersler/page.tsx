@@ -16,6 +16,7 @@ export default function SubjectsPage() {
         description={tr.subjects.lead}
         breadcrumbs={[{ label: tr.subjects.title, href: catalogRoutes.subjects }]}
       />
+      <h2 className="sr-only">{tr.subjects.listTitle}</h2>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((subject) => (
           <li key={subject.slug}>

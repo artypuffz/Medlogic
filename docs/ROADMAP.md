@@ -11,6 +11,10 @@ Each milestone ends with: lint, typecheck, relevant tests, build — all passing
 
 ## M1 — Project foundation ✅ (Sprint 0; CI workflow still open)
 
+- ✅ Design system (semantic tokens, light/dark, contrast tests) and
+  responsive application shell with catalog navigation and search.
+- ✅ Sprint 0 audit: see `docs/SPRINT_0_REPORT.md`.
+
 - Next.js App Router + TypeScript strict + Tailwind + shadcn/ui scaffold.
 - ESLint, Prettier, `typecheck` script, Vitest, Playwright configured.
 - `src/lib/env/` with Zod env parsing; `.env.example`.

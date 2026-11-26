@@ -119,6 +119,7 @@ export const tr = {
     lead: "Derslere ve alt kategorilere göre konuları keşfedin.",
     moreSoon: "Yeni dersler ve uzmanlık alanları zamanla eklenecek.",
     categoriesTitle: "Kategoriler",
+    listTitle: "Ders listesi",
   },
   counts: {
     categories: (n: number) => `${n} kategori`,

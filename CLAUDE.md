@@ -82,16 +82,17 @@ and requires approval first.
 reset`, `db push --accept-data-loss`, bulk deletes) without explicit approval.
 20. Ask for approval before changing major architectural decisions.
 
-## 4. Directory conventions (planned)
+## 4. Directory conventions
 
 ```
 src/
   app/                      # Next.js routes only: thin pages, layouts, route handlers
-    (marketing)/            # public pages
-    (auth)/                 # login, register, callback
-    (app)/                  # authenticated product area
-    (editor)/               # editorial/admin area (role-gated)
-    api/                    # route handlers (webhooks, external integrations)
+    (marketing)/            # public landing page
+    (auth)/                 # login (placeholder until M2), later register/callback
+    (app)/                  # application shell: panel, dersler, konular, ara
+    (editor)/               # planned: editorial/admin area (role-gated)
+    api/                    # planned: route handlers (webhooks, integrations)
+    error.tsx, global-error.tsx, not-found.tsx
   modules/                  # business domains (the modular monolith)
     <module>/
       domain/               # pure types, rules, invariants (no I/O, no framework)
@@ -100,14 +101,44 @@ src/
       ui/                   # module-specific React components
       schemas.ts            # Zod schemas for this module's inputs/outputs
       index.ts              # public API of the module — only import from here
-  components/ui/            # shadcn/ui primitives
-  components/               # shared, domain-agnostic components
-  lib/                      # cross-cutting: db client, auth helpers, env, logger
-  i18n/                     # Turkish UI strings
+  components/ui/            # shadcn/ui primitives (generated; Turkish sr-only text)
+  components/layout/        # shell: sidebar, top bar, mobile nav, headers, footer
+  components/navigation/    # nav links, breadcrumbs, search form
+  components/feedback/      # empty, error, loading and demo-data states
+  components/theme/         # theme preference, pre-paint script, switcher
+  config/                   # navigation configuration
+  generated/prisma/         # Prisma client (generated, git-ignored)
+  i18n/tr.ts                # Turkish UI strings
+  lib/                      # cross-cutting: db client, env, utils
+  styles/                   # design-token tests
 prisma/                     # schema.prisma, migrations, seed
-tests/e2e/                  # Playwright
+tests/e2e/                  # Playwright (desktop, iPad, mobile)
+tests/db/                   # migration/invariant tests (PGlite, in-memory)
 docs/
 ```
+
+Within a module, use relative imports. ESLint blocks deep imports into
+another module (`@/modules/<name>/...`).
+
+## 4a. Design system
+
+- Colors come only from semantic tokens in `src/app/globals.css`
+  (`primary`, `brand-accent`, `success`, `destructive`, `premium`, `notice`,
+  `muted`, ...), defined for light and `.dark`. Never use raw hex values or
+  Tailwind palette colors (e.g. `bg-cyan-600`) in components.
+- `src/styles/tokens.test.ts` enforces WCAG AA contrast for every token pair.
+  Add new pairs there when adding tokens.
+- `brand-accent` (#0891B2) and `success` (#16A34A) are for non-text UI. Use
+  `brand-accent-text` / `success-text` for text.
+- Keep the design restrained: no gradients, decorative shadows or
+  non-essential animation. `prefers-reduced-motion` is respected globally.
+- Theme: the class-based `dark` variant, set before paint by
+  `themeInitScript`. Use `ThemeSwitcher` and do not add a theme library.
+- Illustrative data must be wrapped in `DemoDataBadge`/`DemoDataNotice`.
+  Unavailable features are shown as disabled and labelled "Yakında", never as
+  working buttons or links.
+- Every interactive element must be keyboard reachable with a visible focus
+  ring. Each page has one `h1` and does not skip heading levels.
 
 Module import rule: code outside a module imports only from
 `@/modules/<module>` (its `index.ts`). Never reach into another module's
@@ -214,6 +245,9 @@ application-layer API.
   `getDb()` from `src/lib/db.ts`.
 - **npm:** if `npm install <pkg>` fails with `Cannot read properties of null
 (reading 'edgesOut')` (an npm 10 peer-resolution bug), retry with
-  `npx npm@11 install <pkg>`. `npm ci` works with npm 10.
+  `npx npm@11 install <pkg>`, **then run `npm install --package-lock-only`
+  with the default npm 10** so the lockfile stays installable with npm 10
+  (`npm ci` with npm 10 rejects lockfiles written by npm 11 when optional
+  platform packages differ). Verify with `npm ci` before committing.
 - **Formatting:** Prettier (`npm run format`) with the Tailwind class-sorting
   plugin; ESLint defers stylistic rules to Prettier.

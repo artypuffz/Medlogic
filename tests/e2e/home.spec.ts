@@ -11,6 +11,15 @@ test.describe("Ana sayfa", () => {
     await expect(page.getByTestId("medical-disclaimer")).toContainText("tıbbi tavsiye vermez");
   });
 
+  test("sends baseline security headers", async ({ page }) => {
+    const response = await page.goto("/");
+    const headers = response?.headers() ?? {};
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    expect(headers["x-powered-by"]).toBeUndefined();
+  });
+
   test("primary call to action leads to the subjects page", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Konulara göz at" }).click();
