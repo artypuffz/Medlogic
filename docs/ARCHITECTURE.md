@@ -34,7 +34,7 @@ No Docker requirement, no Redis, no queues.
 | -------------- | -------------------------------------------------------------------------------------------- |
 | `identity`     | Session resolution, user profile, roles. Wraps Supabase Auth.                                |
 | `entitlements` | Free/premium access tiers, feature checks. Future: billing integration.                      |
-| `catalog`      | Specialty / topic / subtopic hierarchy, topic summaries.                                     |
+| `catalog`      | Subjects, hierarchical categories, topics (many-to-many with categories).                    |
 | `content`      | Versioned medical content, source references, editorial workflow (draft → review → publish). |
 | `questions`    | Question bank read models for learners; answer keys isolated.                                |
 | `quiz`         | Quiz sessions, attempts, server-side grading.                                                |
@@ -94,52 +94,39 @@ modules/quiz/
   RLS on app tables is enabled with no public policies so that the Supabase
   anon key cannot read app data directly.
 
-## 5. Data model (planned, high level)
+## 5. Data model
 
-```
-User(id uuid = supabase auth id, email, displayName, trainingStage, role, createdAt, updatedAt)
-Entitlement(id, userId, tier: FREE|PREMIUM, startsAt, endsAt?, grantedById, note)
+The implemented schema is documented in **`docs/DATABASE.md`** (source of
+truth: `prisma/schema.prisma` plus the SQL migrations). Summary:
 
-Specialty(id, slug, nameTr)
-Topic(id, specialtyId, parentId?, slug, nameTr, order)
+- **Identity:** `User.id` is the Supabase Auth UUID. Roles are on `User`;
+  premium is an `Entitlement` period.
+- **Catalog:** `Subject` → hierarchical `Category` tree, with `Topic` linked
+  many-to-many through `TopicCategory`.
+- **Versioned content:** each content type has a stable identity row and
+  immutable version rows. This replaces the generic `ContentItem` /
+  `ContentVersion` + JSON body design from the first draft of this document:
+  - `Topic` → `TopicVersion` → `TopicSection`, `ClinicalPearl`
+  - `Question` → `QuestionVersion` → `QuestionOption` (+ server-only
+    `QuestionAnswerKey`, `QuestionOptionRationale`)
+  - `ClinicalCase` → `CaseVersion` → `CaseStage` → `CaseDecisionOption` (+
+    server-only `CaseDecisionOptionKey`, `CaseStageDebrief`)
+- **Sources:** `SourceDocument` plus `Citation`. Each citation has exactly one
+  owning version and an optional anchor (a section, pearl, option or stage).
+- **Learning records:** `QuestionAttempt`, `CaseAttempt` →
+  `CaseStageAttempt` → `CaseStageSelection`, and `UserTopicProgress`.
+  Attempts reference the exact version that was answered.
+- **Editorial audit:** an append-only `EditorialReview` log.
 
-ContentItem(id, type: TOPIC_SUMMARY|QUESTION|CASE, topicId, accessTier: FREE|PREMIUM,
-            currentPublishedVersionId?, status, createdAt, updatedAt)
-ContentVersion(id, contentItemId, versionNumber, status: DRAFT|IN_REVIEW|APPROVED|PUBLISHED|ARCHIVED,
-               body jsonb (type-specific, Zod-validated), authorId, aiAssisted bool,
-               reviewedById?, reviewedAt?, publishedAt?, changeNote, createdAt)
-SourceReference(id, kind: GUIDELINE|ARTICLE|TEXTBOOK|OTHER, title, organization?, year,
-                edition?, url?, doi?, pmid?, accessedAt)
-ContentVersionSource(contentVersionId, sourceReferenceId, locator (section/page), note)
-ReviewEvent(id, contentVersionId, reviewerId, decision: APPROVE|REQUEST_CHANGES|COMMENT, comment, createdAt)
-
-QuestionKey(contentVersionId, correctOptionId, optionExplanations jsonb)   -- isolated answer data
-CaseStepKey(contentVersionId, stepId, correctChoiceIds, feedback jsonb)    -- isolated answer data
-
-QuizSession(id, userId, mode, topicId?, status, startedAt, completedAt?)
-QuizSessionItem(id, sessionId, contentVersionId, position)
-QuestionAttempt(id, userId, sessionItemId, selectedOptionId, isCorrect, answeredAt)
-
-CaseAttempt(id, userId, contentVersionId, currentStep, status, startedAt, completedAt?)
-CaseStepAttempt(id, caseAttemptId, stepId, selectedChoiceIds, isCorrect, answeredAt)
-
-Bookmark(userId, contentItemId, createdAt)
-ErrorReport(id, userId, contentVersionId, category, message, status, resolvedById?, resolution?, createdAt)
-```
-
-Key properties:
-
-- Attempts reference a specific **ContentVersion**, so historical results stay
-  meaningful after content is updated.
-- Answer keys are stored in separate tables (`QuestionKey`, `CaseStepKey`)
-  that are only read by grading code and by the editor module.
-- `body` JSON shapes are defined and validated with Zod per content type
-  (see `docs/CONTENT_STANDARD.md`).
+Typed relational tables instead of JSON bodies let the database enforce the
+key invariants: the selected option belongs to the answered version, a
+version is immutable after review, approval needs a non-author reviewer,
+and there is one published version per item.
 
 ## 6. Answer secrecy design
 
 1. Learner read models (`questions` module) select only stem, options (id +
-   text), media, and metadata. They never join `QuestionKey`.
+   text), media, and metadata. They never join `QuestionAnswerKey` or `QuestionOptionRationale`.
 2. `submitAnswer` (quiz application layer) validates input, verifies the
    session belongs to the user, records the attempt, **then** loads the key,
    grades via pure domain function, and returns the result DTO including
@@ -207,4 +194,6 @@ Key properties:
 - Prisma as the sole data-access layer for app tables.
 - Supabase Auth as identity provider.
 - Answer keys stored separately from learner-visible content.
+- Per-type versioned content tables (see `docs/DATABASE.md`) guarded by
+  database triggers.
 - Content versioning with immutable published versions.

@@ -21,7 +21,8 @@ Each milestone ends with: lint, typecheck, relevant tests, build — all passing
 
 ## M2 — Database & authentication
 
-- Prisma setup, initial schema: User, Entitlement, Specialty, Topic.
+- ✅ Prisma setup and full initial schema with integrity migration
+  (`docs/DATABASE.md`). Not yet applied to a real database.
 - Supabase Auth integration (`@supabase/ssr`): sign up, sign in, sign out,
   email verification, password reset; auth callback.
 - `identity` module: `getCurrentUser`, `requireUser`, `requireRole`.
@@ -31,8 +32,9 @@ Each milestone ends with: lint, typecheck, relevant tests, build — all passing
 
 ## M3 — Content model & editorial workflow
 
-- ContentItem, ContentVersion, SourceReference, ReviewEvent, key tables.
-- Zod schemas for TOPIC_SUMMARY, QUESTION, CASE bodies.
+- ✅ Schema for versioned topics/questions/cases, sources, citations,
+  editorial reviews and key tables (done in the database foundation).
+- Zod schemas for editor inputs and canonical content hashing.
 - Editor UI: create/edit draft, attach sources, submit for review.
 - Reviewer UI: approve / request changes; publish approved versions.
 - Version history; immutability of published versions.

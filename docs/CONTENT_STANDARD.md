@@ -99,6 +99,10 @@ uncited lecture notes.
 
 ## 6. Editorial workflow
 
+The database enforces this lifecycle (including `CHANGES_REQUESTED` and
+`SUPERSEDED`), content immutability after submission, and non-author
+approval. See `docs/DATABASE.md` §4 and §7.
+
 ```
 DRAFT ──submit──▶ IN_REVIEW ──approve──▶ APPROVED ──publish──▶ PUBLISHED
   ▲                   │                                             │
