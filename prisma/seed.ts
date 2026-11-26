@@ -11,7 +11,12 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "../src/generated/prisma/client";
 import { parseServerEnv } from "../src/lib/env/schema";
-import { seedCategories, seedSubjects, seedTopicSubjectSlug, seedTopics } from "./seed-data";
+import {
+  seedCategories,
+  seedSubjects,
+  seedTopicSubjectSlug,
+  seedTopics,
+} from "../src/modules/catalog/infrastructure/catalog-seed-data";
 
 async function main(): Promise<void> {
   const env = parseServerEnv(process.env);

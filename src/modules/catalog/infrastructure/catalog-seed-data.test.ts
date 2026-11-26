@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { seedCategories, seedSubjects, seedTopicSubjectSlug, seedTopics } from "./seed-data";
+import {
+  seedCategories,
+  seedSubjects,
+  seedTopicSubjectSlug,
+  seedTopics,
+} from "./catalog-seed-data";
 
 const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
